@@ -59,7 +59,7 @@ class MockMinioObjectVersion:
           versioned bucket
     """
 
-    def __init__(self, object_name, data, version_id, is_delete_marker, is_latest):
+    def __init__(self, object_name, data, version_id, is_delete_marker, is_latest, size):
         """
         Initialize the MockMinioObjectVersion with a name and data.
 
@@ -69,6 +69,7 @@ class MockMinioObjectVersion:
             version_id (str, optional): The version of the object.
             is_delete_marker (bool): whether this object is marked as deleted on a
               versioned bucket
+            size (int): size of the object 
         """
         self._object_name = object_name
         self._data = data
@@ -76,6 +77,7 @@ class MockMinioObjectVersion:
         self._is_delete_marker = is_delete_marker
         self._last_modified = datetime.datetime.now(datetime.timezone.utc)
         self._is_latest = is_latest
+        self._size = size
 
     @property
     def data(self):
@@ -120,6 +122,16 @@ class MockMinioObjectVersion:
     def is_latest(self, value):
         """Set the value of is_latest"""
         self._is_latest = value
+
+    @property
+    def size(self):
+        """Size of the object"""
+        return self._size
+
+    @size.setter
+    def size(self, value):
+        """Set the value of size"""
+        self._size = value
 
 
 class MockMinioObject:
@@ -214,6 +226,7 @@ class MockMinioObject:
             version_id=version_id,
             is_delete_marker=False,
             is_latest=True,
+            size=length
         )
         # If versioning is OFF, there can only be one version of an object (store a read version_id non-the-less)
         if versioning.status == OFF:
@@ -239,6 +252,7 @@ class MockMinioObject:
         the_stat_object_version = Object(
             bucket_name=self.bucket_name,
             object_name=self.object_name,
+            size=obj_version.size,
             last_modified=obj_version.last_modified,
             version_id=None
             if obj_version.version_id == "null"
